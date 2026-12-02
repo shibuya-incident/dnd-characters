@@ -6,4 +6,5 @@ export interface GetWeaponsRequest extends PageListRequest<GetWeaponsSortBy> {
     name?: string;
     type?: WeaponType;
     characterId?: number;
+    onlyAvailable?: boolean;
 }

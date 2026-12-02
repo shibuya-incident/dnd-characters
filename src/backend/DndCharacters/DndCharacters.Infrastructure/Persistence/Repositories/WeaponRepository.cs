@@ -26,6 +26,11 @@ namespace DndCharacters.Infrastructure.Persistence.Repositories
                 query = query.Where(weapon => weapon.Type == request.Type);
             }
 
+            if (request.OnlyAvailable)
+            {
+                query = query.Where(weapon => weapon.CharacterId == null);
+            }
+
             if (request.CharacterId is not null)
             {
                 query = query.Where(weapon => weapon.CharacterId == request.CharacterId);

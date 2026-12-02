@@ -1,0 +1,90 @@
+<div class="modal-overlay" (click)="cancelled.emit()">
+    <div
+        class="add-weapon-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-title"
+        (click)="$event.stopPropagation()">
+
+        <h2 id="modal-title">Add a weapon</h2>
+
+        <div class="search-section">
+            <input
+                type="search"
+                placeholder="Search weapons..."
+                [value]="searchName()"
+                (input)="onSearchChange($event)"
+            />
+
+            <button 
+                class="search-button"
+                [disabled]="isLoading()"
+                (click)="searchWeapons()">
+                Search
+            </button>
+        </div>
+
+        @if (isLoading()) {
+            <app-loader message="Loading weapons…" />
+        } @else if (error(); as errorMessage) {
+            <p class="error" role="alert">{{ errorMessage }}</p>
+        } @else {
+            <div class="weapons-list">
+                @for (weapon of availableWeapons()?.items; track weapon.id) {
+                    <div
+                        class="weapon-card"
+                        [class.selected]="selectedWeaponId() === weapon.id"
+                        (click)="selectedWeaponId.set(weapon.id)">
+                        <div class="weapon-info">
+                            <img class="weapon-image" src="/logos/placeholder_image.png" alt="Weapon Image">
+                            <span class="weapon-name">{{ weapon.name }}</span>
+                            <span class="weapon-type">{{ weapon.weaponType}}</span>
+                        </div>
+                    </div>
+                } @empty {
+                    <p>There are no available weapons.</p>
+                }
+            </div>
+        }
+        @if (totalPages() > 1) {
+            <div class="pagination">
+              <button
+                class="pagination-button"
+                (click)="goToPage(request().page - 1)"
+                [disabled]="request().page <= 1 || isLoading()"
+              >
+                Previous
+              </button>
+          
+              <span class="page-indicator">
+                Page {{ request().page }} of {{ totalPages() }}
+              </span>
+          
+              <button
+                class="pagination-button"
+                (click)="goToPage(request().page + 1)"
+                [disabled]="request().page >= totalPages() || isLoading()"
+              >
+                Next
+              </button>
+            </div>
+        }    
+
+        <div class="modal-actions">
+            <button 
+                class="confirm-button"
+                [disabled]="selectedWeaponId() === null"
+                (click)="confirmSelection()">
+                Add Weapon
+            </button>
+            
+            <button
+                class="cancel-button"
+                (click)="cancelled.emit()">
+                Cancel
+            </button>
+        </div>
+
+    </div>
+
+</div>

@@ -68,21 +68,21 @@ export class CharactersListPage {
   }
 
   goToPage(page: number): void {
-      if (page < 1 || page === this.request().page) return;
-  
-      this.updateRequest({ page });
-    }
-  
-    private updateRequest(patch: Partial<GetCharactersRequest>): void {
-      if (this.isLoading()) return;
-  
-      this.request.update((currentRequest) => ({
-        ...currentRequest,
-        ...patch
-      }));
-  
-      this.loadCharacters();
-    }
+    if (page < 1 || page === this.request().page) return;
+
+    this.updateRequest({ page });
+  }
+
+  private updateRequest(patch: Partial<GetCharactersRequest>): void {
+    if (this.isLoading()) return;
+
+    this.request.update((currentRequest) => ({
+      ...currentRequest,
+      ...patch
+    }));
+
+    this.loadCharacters();
+  }
   
   changeSort(sortBy: GetCharactersSortBy): void {
     if (this.isLoading()) return;

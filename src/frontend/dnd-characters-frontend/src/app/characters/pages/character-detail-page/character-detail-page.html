@@ -100,7 +100,7 @@
                             </a>
                         }
                         @if(weaponCount() < 5){
-                            <div class="add-weapon-card">
+                            <div class="add-weapon-card" (click)="openAddWeaponModal()">
                                 <div class="add-weapon">
                                     <a>
                                         <img class="add-weapon-icon" src="/logos/add_logo.svg" alt="Add Weapon Icon">
@@ -117,6 +117,12 @@
                                 cancelText="Cancel"
                                 (confirmed)="executeDelete()"
                                 (cancelled)="cancelDelete()"
+                            />
+                        }
+                        @if (showAddWeaponModal()) {
+                            <app-add-weapon-modal
+                                (selected)="addWeapon($event)"
+                                (cancelled)="closeAddWeaponModal()"
                             />
                         }
                     </div>

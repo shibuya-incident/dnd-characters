@@ -2,7 +2,7 @@
 {
     public static class WeaponConstants
     {
-        public static readonly int MaxWeaponsAvailable = 4;
+        public static readonly int MaxWeaponsAvailable = 5;
 
     }
 }

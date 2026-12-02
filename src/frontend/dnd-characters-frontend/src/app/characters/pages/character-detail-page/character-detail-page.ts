@@ -11,9 +11,10 @@ import { GetWeaponsRequest } from '../../../weapons/models/get-weapons/get-weapo
 import { GetWeaponsSortBy } from '../../../weapons/models/get-weapons/get-weapons-sort-by';
 import { SortDirection } from '../../../shared/models/pagination/sort-direction.enum';
 import { ConfirmModal } from '../../../shared/components/confirm-modal/confirm-modal';
+import { AddWeaponModal } from '../../components/add-weapon-modal/add-weapon-modal';
 
 @Component({
-  imports: [Loader, DatePipe, RouterLink, ConfirmModal],
+  imports: [Loader, DatePipe, RouterLink, ConfirmModal, AddWeaponModal],
   selector: 'app-character-detail-page',
   styleUrl: './character-detail-page.css',
   templateUrl: './character-detail-page.html',
@@ -61,6 +62,8 @@ export class CharacterDetailPage {
   });
 
   readonly availableWeapons = signal<PagedListResponse<GetWeaponsResponse> | null>(null);
+
+  readonly showAddWeaponModal = signal<boolean>(false);
 
   ngOnInit() {
 
@@ -116,10 +119,6 @@ export class CharacterDetailPage {
     });
   }
 
-  addWeapon(){
-
-  }
-
   deleteWeapon(characterId: number, weaponId: number){
     if (this.isDeletingWeapon()){
       return;
@@ -161,4 +160,28 @@ export class CharacterDetailPage {
 
     this.deleteWeapon(characterId, weaponId);
   }
+
+  openAddWeaponModal(): void {
+    this.showAddWeaponModal.set(true);
+  }
+
+  closeAddWeaponModal(): void {
+    this.showAddWeaponModal.set(false);
+  }
+
+  addWeapon(weaponId: number): void {
+    if (this.characterId === null) return;
+
+    this.charactersService.addCharacterWeapon(this.characterId, weaponId)
+      .subscribe({
+        next: () => {
+          this.closeAddWeaponModal();
+          this.loadWeapons();
+        },
+        error: () => {
+          this.error.set('Failed to add the selected weapon.');
+        }
+      });
+  }
+
 }

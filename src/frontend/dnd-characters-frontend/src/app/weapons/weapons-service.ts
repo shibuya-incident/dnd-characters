@@ -36,6 +36,10 @@ export class WeaponsService {
             queryParams = queryParams.set('type', request.type.toString());
         }
 
+        if(request.onlyAvailable) {
+            queryParams = queryParams.set('onlyAvailable', true);
+        }
+
         if(request.characterId != null) {
             queryParams = queryParams.set('characterId', request.characterId);
         }
