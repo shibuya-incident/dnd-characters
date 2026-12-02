@@ -15,9 +15,9 @@ namespace DndCharacters.Application.Services
 {
     public class CharacterService(ICharacterRepository characterRepository, IWeaponRepository weaponRepository) : ICharacterService
     {
-        public async Task<AddCharacterWeaponResponse> AddCharacterWeaponAsync(int characterId, int weaponId, AddCharacterWeaponRequest request)
+        public async Task<AddCharacterWeaponResponse> AddCharacterWeaponAsync(int characterId, int weaponId)
         {
-            Character character = await characterRepository.GetByIdAsync(characterId)
+            Character character = await characterRepository.GetByIdWithWeaponsAsync(characterId)
                 ?? throw new KeyNotFoundException($"Character with id {characterId} not found.");
 
             Weapon weapon = await weaponRepository.GetByIdAsync(weaponId)
@@ -80,8 +80,8 @@ namespace DndCharacters.Application.Services
 
         public async Task DeleteCharacterWeaponAsync(DeleteCharacterWeaponRequest request)
         {
-            Character character = await characterRepository.GetByIdAsync(request.CharacterId)
-                ?? throw new KeyNotFoundException($"Shop with id {request.CharacterId} not found.");
+            Character character = await characterRepository.GetByIdWithWeaponsAsync(request.CharacterId)
+                ?? throw new KeyNotFoundException($"Character with id {request.CharacterId} not found.");
 
             Weapon weapon = await weaponRepository.GetByIdAsync(request.WeaponId)
                 ?? throw new KeyNotFoundException($"Weapon with id {request.WeaponId} not found.");

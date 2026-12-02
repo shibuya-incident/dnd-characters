@@ -289,3 +289,8 @@
     position: absolute;
     filter: drop-shadow(5px 5px rgb(214, 203, 183));
 }
+
+button{
+    background: none;
+    border: none;
+}

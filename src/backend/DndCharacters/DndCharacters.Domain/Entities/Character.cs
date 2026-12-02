@@ -56,12 +56,23 @@ namespace DndCharacters.Domain.Entities
                 throw new InvalidOperationException($"Character with id {Id} already has the maximum number of weapons ({Constants.WeaponConstants.MaxWeaponsAvailable}).");
             }
 
+            if (weapon.CharacterId is not null)
+            {
+                throw new InvalidOperationException("This weapon already belongs to a character");
+            }
+
+            weapon.CharacterId = Id;
+            weapon.ObtainedAt = DateTime.UtcNow;
+
             Weapons.Add(weapon);
         }
 
         public void RemoveWeapon(Weapon weapon)
         {
             Weapons.Remove(weapon);
+
+            weapon.CharacterId = null;
+            weapon.ObtainedAt = null;
         }
     }
 }

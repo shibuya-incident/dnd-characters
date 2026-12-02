@@ -7,5 +7,6 @@ namespace DndCharacters.Application.Interfaces
     public interface ICharacterRepository : IRepository<Character>
     {
         Task<PagedListResponse<GetCharactersListItemResponse>> GetAsync(GetCharactersRequest request, CancellationToken cancellationToken = default);
+        Task<Character?> GetByIdWithWeaponsAsync(int id);
     }
 }

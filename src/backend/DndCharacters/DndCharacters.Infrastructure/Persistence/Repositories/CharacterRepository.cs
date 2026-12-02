@@ -93,5 +93,12 @@ namespace DndCharacters.Infrastructure.Persistence.Repositories
                 _ =>
                     character => character.CreatedAt
             };
+
+        public async Task<Character?> GetByIdWithWeaponsAsync(int id)
+        {
+            return await dbContext.Characters
+                .Include(character => character.Weapons)
+                .FirstOrDefaultAsync(character => character.Id == id);
+        }
     }
 }

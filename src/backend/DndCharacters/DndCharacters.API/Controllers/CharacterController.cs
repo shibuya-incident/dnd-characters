@@ -80,9 +80,9 @@ namespace DndCharacters.API.Controllers
         [HttpPost("{characterId}/weapons/{weaponId}")]
         [ProducesDefaultResponseType]
         [ProducesResponseType(typeof(AddCharacterWeaponResponse), StatusCodes.Status201Created)]
-        public async Task<IActionResult> AddCharacterWeapon([FromRoute] int characterId, [FromRoute] int weaponId, [FromBody] AddCharacterWeaponRequest request)
+        public async Task<IActionResult> AddCharacterWeapon([FromRoute] int characterId, [FromRoute] int weaponId)
         {
-            AddCharacterWeaponResponse response = await characterService.AddCharacterWeaponAsync(characterId, weaponId, request);
+            AddCharacterWeaponResponse response = await characterService.AddCharacterWeaponAsync(characterId, weaponId);
             return Created();
         }
 

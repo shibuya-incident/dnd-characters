@@ -18,7 +18,7 @@ namespace DndCharacters.Application.Interfaces
         Task DeleteAsync(DeleteCharacterRequest request);
         Task<UpdateCharacterResponse> UpdateAsync(int id, UpdateCharacterRequest request);
         Task<GetCharactersCountResponse> GetCharactersCountAsync();
-        Task<AddCharacterWeaponResponse> AddCharacterWeaponAsync(int characterId, int weaponId, AddCharacterWeaponRequest request);
+        Task<AddCharacterWeaponResponse> AddCharacterWeaponAsync(int characterId, int weaponId);
         Task DeleteCharacterWeaponAsync(DeleteCharacterWeaponRequest request);
     }
 }

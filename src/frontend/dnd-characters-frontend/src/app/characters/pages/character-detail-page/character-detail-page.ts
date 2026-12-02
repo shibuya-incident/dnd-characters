@@ -10,9 +10,10 @@ import { PagedListResponse } from '../../../shared/models/pagination/paged-list-
 import { GetWeaponsRequest } from '../../../weapons/models/get-weapons/get-weapons-request.model';
 import { GetWeaponsSortBy } from '../../../weapons/models/get-weapons/get-weapons-sort-by';
 import { SortDirection } from '../../../shared/models/pagination/sort-direction.enum';
+import { ConfirmModal } from '../../../shared/components/confirm-modal/confirm-modal';
 
 @Component({
-  imports: [Loader, DatePipe, RouterLink],
+  imports: [Loader, DatePipe, RouterLink, ConfirmModal],
   selector: 'app-character-detail-page',
   styleUrl: './character-detail-page.css',
   templateUrl: './character-detail-page.html',
@@ -26,6 +27,8 @@ export class CharacterDetailPage {
   readonly isLoadingCharacter = signal<boolean>(false);
 
   readonly isLoadingWeapons = signal<boolean>(false);
+
+  readonly isDeletingWeapon = signal<boolean>(false);
 
   readonly error = signal<string | null>(null);
 
@@ -45,6 +48,19 @@ export class CharacterDetailPage {
       sortBy: GetWeaponsSortBy.Name,
       sortDirection: SortDirection.Descending
     });
+
+  showDeleteModal = signal<boolean>(false);
+
+  selectedWeaponId = signal<number | null>(null);
+
+  readonly availableWeaponsRequest = signal<GetWeaponsRequest>({
+      page: 1,
+      pageSize: 5,
+      sortBy: GetWeaponsSortBy.Name,
+      sortDirection: SortDirection.Ascending
+  });
+
+  readonly availableWeapons = signal<PagedListResponse<GetWeaponsResponse> | null>(null);
 
   ngOnInit() {
 
@@ -98,5 +114,51 @@ export class CharacterDetailPage {
         this.isLoadingWeapons.set(false);
       }
     });
+  }
+
+  addWeapon(){
+
+  }
+
+  deleteWeapon(characterId: number, weaponId: number){
+    if (this.isDeletingWeapon()){
+      return;
+    }
+
+    this.isDeletingWeapon.set(true);
+
+    this.charactersService.deleteCharacterWeapon({characterId, weaponId})
+      .subscribe({
+        next: () => {
+          this.isDeletingWeapon.set(false);
+          this.loadWeapons();
+        },
+        error: () => {
+          this.error.set('Failed to remove the selected weapon.');
+          this.isDeletingWeapon.set(false);
+        }
+      });
+  }
+
+  confirmDelete(weaponId: number): void {
+    this.selectedWeaponId.set(weaponId);
+    this.showDeleteModal.set(true);
+  }
+
+  cancelDelete(): void {
+    this.showDeleteModal.set(false);
+    this.selectedWeaponId.set(null);
+  }
+
+  executeDelete(): void {
+    const weaponId = this.selectedWeaponId();
+    const characterId = this.characterId;
+
+    if (weaponId === null || characterId === null) return;
+
+    this.showDeleteModal.set(false);
+    this.selectedWeaponId.set(null);
+
+    this.deleteWeapon(characterId, weaponId);
   }
 }

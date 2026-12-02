@@ -92,9 +92,9 @@
                                     <span class="weapon-value">{{ weapon.weaponType}}</span>
                                     <div class="delete-section">
                                         <span class="weapon-value">{{ weapon.obtainedAt | date:'shortDate'}}</span>
-                                        <a>    
+                                        <button (click)="confirmDelete(weapon.id); $event.stopPropagation(); $event.preventDefault();">    
                                             <img class="delete-icon" src="logos/delete_icon.svg" alt="Delete Icon">
-                                        </a>
+                                        </button>
                                     </div>
                                 </div>
                             </a>
@@ -108,6 +108,16 @@
                                     <span class="weapon-value">Add a weapon</span>
                                 </div>
                             </div>
+                        }
+                        @if (showDeleteModal()) {
+                            <app-confirm-modal
+                                title="Remove weapon?"
+                                message="Are you sure you want to remove this weapon from this character? This action cannot be undone."
+                                confirmText="Delete"
+                                cancelText="Cancel"
+                                (confirmed)="executeDelete()"
+                                (cancelled)="cancelDelete()"
+                            />
                         }
                     </div>
                     <span class="save">Save</span>
