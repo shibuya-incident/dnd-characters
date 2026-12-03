@@ -9,6 +9,10 @@ import { GetCharacterByIdRequest } from './models/get-character-by-id/get-charac
 import { GetCharacterByIdResponse } from './models/get-character-by-id/get-character-by-id-response.model';
 import { DeleteCharacterRequest } from './models/delete-character/delete-character-request.model';
 import { DeleteCharacterWeaponRequest } from './models/delete-character-weapon/delete-character-weapon-request.model';
+import { CreateCharacterRequest } from './models/create-character/create-character-request.model';
+import { UpdateCharacterRequest } from './models/update-character/update-character-request.model';
+import { CreateCharacterResponse } from './models/create-character/create-character-response.model';
+import { UpdateCharacterResponse } from './models/update-character/update-character-response.model';
 
 @Service()
 export class CharactersService {
@@ -57,5 +61,13 @@ export class CharactersService {
             `${this.url}/${characterId}/weapons/${weaponId}`,
             null
         );
+    }
+
+    createCharacter(request: CreateCharacterRequest) : Observable<CreateCharacterResponse> {
+        return this.httpClient.post<CreateCharacterResponse>(this.url, request);
+    }
+
+    updateCharacter(id: number, request: UpdateCharacterRequest) : Observable<UpdateCharacterResponse> {
+        return this.httpClient.put<UpdateCharacterResponse>(`${this.url}/${id}`, request);
     }
 }

@@ -10,8 +10,8 @@ export interface CreateCharacterRequest{
     age: number;
     birthday: Date;
     lore: string;
-    displayImageUrl: string;
+    displayImageUrl?: string;
     race: CharacterRace;
     class: CharacterClass;
-    pet?: Pet;
+    pet: Pet | null;
 }

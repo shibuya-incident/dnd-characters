@@ -6,75 +6,165 @@
         } @else{
             <img class="background-image" src="/logos/vine_background.svg" alt="Background Image">
             <div class="name">
-                <p class="character-name">{{ character()?.name }}</p>
-                <img class="edit-character-icon" src="/logos/edit_detail_icon.svg" alt="Edit Character Icon">
+                @if (isEditingCharacter()) {
+                    <input class="character-name" type="text" [formControl]="characterForm.controls['name']" placeholder="Character Name" />
+                } @else {
+                    <p class="character-name">{{ character()?.name }}</p>
+                    <img class="edit-character-icon" src="/logos/edit_detail_icon.svg" alt="Edit Character Icon" (click)="enableCharacterEdit()">
+                }
             </div>
             <div class="pet-name">
-                <p>{{ character()?.pet.name }}</p>
-                <img class="edit-pet-icon" src="/logos/edit_detail_icon.svg" alt="Edit Pet Icon">
+                @if (isEditingPet()) {
+                    <input class="pet-name-input" type="text" [formControl]="petForm.controls['name']" placeholder="Pet Name" />
+                } @else {
+                    <p>{{ character()?.pet?.name }}</p>
+                    <img class="edit-pet-icon" src="/logos/edit_detail_icon.svg" alt="Edit Pet Icon" (click)="enablePetEdit()">
+                }
             </div>
             <div class="cards">
                 <div class="character-card">
                     <div class="character-info">
                         <img class="character-image" src="/logos/placeholder_image.png" alt="Character Image">
+                    
                         <div class="attributes">
                             <div class="upper-section">
                                 <div class="section">
                                     <p class="property">Race</p>
-                                    <p class="property-value">{{ character()?.race }}</p>
+                                    @if (isEditingCharacter()) {
+                                        <select class="property-value" [formControl]="characterForm.controls['race']">
+                                            <option [ngValue]="0">Dragonborn</option>
+                                            <option [ngValue]="1">Dwarf</option>
+                                            <option [ngValue]="2">Elf</option>
+                                            <option [ngValue]="3">Half-Elf</option>
+                                            <option [ngValue]="4">Gnome</option>
+                                            <option [ngValue]="5">Goliath</option>
+                                            <option [ngValue]="6">Halfling</option>
+                                            <option [ngValue]="7">Orc</option>
+                                            <option [ngValue]="8">Human</option>
+                                            <option [ngValue]="9">Tiefling</option>
+                                        </select>
+                                    } @else {
+                                        <p class="property-value">{{ character()?.race }}</p>
+                                    }
                                 </div>
+                            
                                 <div class="section">
                                     <p class="property">Gender</p>
-                                    <p class="property-value">{{ character()?.gender }}</p>
+                                    @if (isEditingCharacter()) {
+                                        <input class="property-value" type="text" [formControl]="characterForm.controls['gender']">
+                                    } @else {
+                                        <p class="property-value">{{ character()?.gender }}</p>
+                                    }
                                 </div>
+                            
                                 <div class="section">
                                     <p class="property">Age</p>
-                                    <p class="property-value">{{ character()?.age }}</p>
+                                    @if (isEditingCharacter()) {
+                                        <input class="property-value" type="number" [formControl]="characterForm.controls['age']">
+                                    } @else {
+                                        <p class="property-value">{{ character()?.age }}</p>
+                                    }
                                 </div>
                             </div>
-
+                        
                             <div class="middle-section">
                                 <div class="section">
                                     <p class="property">Class</p>
-                                    <p class="property-value">{{ character()?.class }}</p>
+                                    @if (isEditingCharacter()) {
+                                        <select class="property-value" [formControl]="characterForm.controls['class']">
+                                            <option [ngValue]="0">Barbarian</option>
+                                            <option [ngValue]="1">Fighter</option>
+                                            <option [ngValue]="2">Monk</option>
+                                            <option [ngValue]="3">Paladin</option>
+                                            <option [ngValue]="4">Ranger</option>
+                                            <option [ngValue]="5">Rogue</option>
+                                            <option [ngValue]="6">Bard</option>
+                                            <option [ngValue]="7">Cleric</option>
+                                            <option [ngValue]="8">Druid</option>
+                                            <option [ngValue]="9">Sorcerer</option>
+                                            <option [ngValue]="10">Warlock</option>
+                                            <option [ngValue]="11">Wizard</option>
+                                        </select>
+                                    } @else {
+                                        <p class="property-value">{{ character()?.class }}</p>
+                                    }
                                 </div>
+                            
                                 <div class="section">
                                     <p class="property">Height</p>
-                                    <p class="property-value">{{ character()?.height }} cm</p>
+                                    @if (isEditingCharacter()) {
+                                        <input class="property-value" type="number" [formControl]="characterForm.controls['height']">
+                                    } @else {
+                                        <p class="property-value">{{ character()?.height }} cm</p>
+                                    }
                                 </div>
+                            
                                 <div class="section">
                                     <p class="property">Birthday</p>
-                                    <p class="property-value">{{ character()?.birthday | date:'shortDate' }}</p>
+                                    @if (isEditingCharacter()) {
+                                        <input class="property-value" type="date" [formControl]="characterForm.controls['birthday']">
+                                    } @else {
+                                        <p class="property-value">{{ character()?.birthday | date:'shortDate' }}</p>
+                                    }
                                 </div>
                             </div>
-
+                        
                             <div class="lower-section">
                                 <div class="section">
                                     <p class="property">Lore</p>
-                                    <p class="description-value">{{ character()?.lore }}</p>
+                                    @if (isEditingCharacter()) {
+                                        <textarea class="description-value" [formControl]="characterForm.controls['lore']"></textarea>
+                                    } @else {
+                                        <p class="description-value">{{ character()?.lore }}</p>
+                                    }
                                 </div>
-                            </div>  
-                        </div>   
-                    </div>       
+                            </div>
+                        </div>
+                    </div>
+                
                     <span class="upload-image">Upload image</span>
+                
+                    @if (isEditingCharacter()) {
+                        @if (updateError()) {
+                            <p class="error" role="alert">{{ updateError() }}</p>
+                        }
+                    }
                 </div>
 
                 <div class="pet-card">
                     <div class="pet-info">
                         <img class="pet-image" src="/logos/placeholder_image.png" alt="Pet Image">
+                    
                         <div class="attributes">
                             <div class="section">
                                 <p class="property">Species</p>
-                                <p class="property-value">{{ character()?.pet.species }}</p>
+                                @if (isEditingPet()) {
+                                    <input class="property-value" type="text" [formControl]="petForm.controls['species']">
+                                } @else {
+                                    <p class="property-value">{{ character()?.pet?.species }}</p>
+                                }
                             </div>
+                        
                             <div class="section">
                                 <p class="property">Lore</p>
-                                <p class="pet-description-value">{{ character()?.pet.lore }}</p>
+                                @if (isEditingPet()) {
+                                    <textarea class="pet-description-value" [formControl]="petForm.controls['lore']"></textarea>
+                                } @else {
+                                    <p class="pet-description-value">{{ character()?.pet?.lore }}</p>
+                                }
                             </div>
                         </div>
                     </div>
+                
                     <span class="upload-image">Upload image</span>
+                
+                    @if (isEditingPet()) {
+                        @if (updateError()) {
+                            <p class="error" role="alert">{{ updateError() }}</p>
+                        }
+                    }
                 </div>
+
             </div>
             <div class="weapons-section">
                 <p class="title">Weapons</p>
@@ -126,7 +216,25 @@
                             />
                         }
                     </div>
-                    <span class="save">Save</span>
+                    @if (isEditingCharacter() || isEditingPet()) {
+                        <div class="page-actions">
+                            <button
+                                class="cancel"
+                                type="button"
+                                (click)="isEditingCharacter() ? cancelCharacterEdit() : cancelPetEdit()"
+                                [disabled]="isSavingCharacter() || isSavingPet()">
+                                Cancel
+                            </button>
+                        
+                            <button
+                                class="save"
+                                type="button"
+                                (click)="isEditingCharacter() ? saveCharacter() : savePet()"
+                                [disabled]="isSavingCharacter() || isSavingPet()">
+                                {{ isSavingCharacter() || isSavingPet() ? 'Saving...' : 'Save' }}
+                            </button>
+                        </div>
+                    }
                 }
             </div>
             

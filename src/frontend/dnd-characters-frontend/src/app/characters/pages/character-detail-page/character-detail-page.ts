@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { CharactersService } from '../../characters.service';
-import { GetCharacterByIdResponse } from '../../models/get-character-by-id/get-character-by-id-response.model';
+import { GetCharacterByIdResponse, Pet } from '../../models/get-character-by-id/get-character-by-id-response.model';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Loader } from '../../../shared/components/loader/loader.component';
 import { DatePipe } from '@angular/common';
@@ -12,13 +12,18 @@ import { GetWeaponsSortBy } from '../../../weapons/models/get-weapons/get-weapon
 import { SortDirection } from '../../../shared/models/pagination/sort-direction.enum';
 import { ConfirmModal } from '../../../shared/components/confirm-modal/confirm-modal';
 import { AddWeaponModal } from '../../components/add-weapon-modal/add-weapon-modal';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { UpdateCharacterRequest } from '../../models/update-character/update-character-request.model';
+import { CharacterRace } from '../../models/character-race.enum';
+import { CharacterClass } from '../../models/character-class.enum';
 
 @Component({
-  imports: [Loader, DatePipe, RouterLink, ConfirmModal, AddWeaponModal],
+  imports: [Loader, DatePipe, RouterLink, ConfirmModal, AddWeaponModal, ReactiveFormsModule],
   selector: 'app-character-detail-page',
   styleUrl: './character-detail-page.css',
   templateUrl: './character-detail-page.html',
 })
+
 export class CharacterDetailPage {
 
   readonly charactersService: CharactersService = inject(CharactersService);
@@ -65,6 +70,36 @@ export class CharacterDetailPage {
 
   readonly showAddWeaponModal = signal<boolean>(false);
 
+  private readonly formBuilder = inject(FormBuilder).nonNullable;
+
+  readonly isEditingCharacter = signal<boolean>(false);
+  readonly isEditingPet = signal<boolean>(false);
+
+  readonly isSavingCharacter = signal<boolean>(false);
+  readonly isSavingPet = signal<boolean>(false);
+
+  readonly updateError = signal<string | null>(null);
+
+  readonly characterForm = this.formBuilder.group({
+    name: ['', Validators.required],
+    surname: [''],
+    gender: ['', Validators.required],
+    height: [0, [Validators.required, Validators.min(0)]],
+    age: [0, [Validators.required, Validators.min(0)]],
+    birthday: ['', Validators.required],
+    lore: ['', Validators.required],
+    displayImageUrl: [''],
+    race: [0, Validators.required],
+    class: [0, Validators.required],
+  });
+
+  readonly petForm = this.formBuilder.group({
+    name: ['', Validators.required],
+    species: ['', Validators.required],
+    lore: ['', Validators.required],
+    displayImageUrl: ['']
+  });
+
   ngOnInit() {
 
     if (this.characterId === null) {
@@ -91,6 +126,31 @@ export class CharacterDetailPage {
       .subscribe({
         next: (response) => {
           this.character.set(response);
+
+          this.characterForm.patchValue({
+            name: response.name,
+            surname: response.surname ?? '',
+            gender: response.gender,
+            height: response.height,
+            age: response.age,
+            birthday: this.formatBirthday(response.birthday),
+            lore: response.lore,
+            displayImageUrl: response.displayImageUrl ?? '',
+            race: response.race,
+            class: response.class
+          });
+
+          if (response.pet) {
+            this.petForm.patchValue({
+              name: response.pet.name,
+              species: response.pet.species,
+              lore: response.pet.lore,
+              displayImageUrl: response.pet.displayImageUrl ?? ''
+            });
+          } else {
+            this.petForm.reset();
+          }
+
           this.isLoadingCharacter.set(false);
         },
         error: () => {
@@ -98,6 +158,10 @@ export class CharacterDetailPage {
           this.isLoadingCharacter.set(false);
         }
       });
+  }
+
+  private formatBirthday(birthday: Date): string {
+    return new Date(birthday).toISOString().split('T')[0];
   }
 
   loadWeapons() {
@@ -184,4 +248,141 @@ export class CharacterDetailPage {
       });
   }
 
+  enableCharacterEdit(): void {
+
+    if (this.isEditingPet()) return;
+
+    this.updateError.set(null);
+    this.isEditingCharacter.set(true);
+  }
+
+  cancelCharacterEdit(): void {
+    const character = this.character();
+
+    if (!character) return;
+
+    this.characterForm.patchValue({
+      name: character.name,
+      surname: character.surname ?? '',
+      gender: character.gender,
+      height: character.height,
+      age: character.age,
+      birthday: this.formatBirthday(character.birthday),
+      lore: character.lore,
+      displayImageUrl: character.displayImageUrl ?? '',
+      race: character.race,
+      class: character.class
+    });
+
+    this.isEditingCharacter.set(false);
+    this.updateError.set(null);
+  }
+
+  enablePetEdit(): void {
+
+    if (this.isEditingCharacter()) return;
+
+    this.updateError.set(null);
+    this.isEditingPet.set(true);
+  }
+
+  cancelPetEdit(): void {
+    const pet = this.character()?.pet;
+
+    if (pet) {
+      this.petForm.patchValue({
+        name: pet.name,
+        species: pet.species,
+        lore: pet.lore,
+        displayImageUrl: pet.displayImageUrl ?? ''
+      });
+    } else {
+      this.petForm.reset();
+    }
+
+    this.isEditingPet.set(false);
+    this.updateError.set(null);
+  }
+
+  private createUpdateRequest(pet: Pet | null): UpdateCharacterRequest {
+    const form = this.characterForm.getRawValue();
+
+    return {
+      name: form.name,
+      surname: form.surname || undefined,
+      gender: form.gender,
+      height: form.height,
+      age: form.age,
+      birthday: new Date(form.birthday),
+      lore: form.lore,
+      displayImageUrl: form.displayImageUrl || undefined,
+      race: form.race as CharacterRace,
+      class: form.class as CharacterClass,
+      pet: pet
+    };
+  }
+
+  saveCharacter(): void {
+    if (this.characterId === null || this.characterForm.invalid) {
+      this.characterForm.markAllAsTouched();
+      return;
+    }
+
+    if (this.isSavingCharacter()) return;
+
+    const request = this.createUpdateRequest(this.character()?.pet ?? null);
+
+    this.isSavingCharacter.set(true);
+    this.updateError.set(null);
+
+    this.charactersService.updateCharacter(this.characterId, request)
+      .subscribe({
+        next: () => {
+          this.isSavingCharacter.set(false);
+          this.isEditingCharacter.set(false);
+          this.loadCharacter(this.characterId!);
+        },
+        error: () => {
+          this.updateError.set('Failed to update character.');
+          this.isSavingCharacter.set(false);
+        }
+      });
+  }
+
+  savePet(): void {
+    if (this.characterId === null || this.characterForm.invalid || this.petForm.invalid) {
+      this.characterForm.markAllAsTouched();
+      this.petForm.markAllAsTouched();
+      return;
+    }
+
+    if (this.isSavingPet()) return;
+
+    const petValues = this.petForm.getRawValue();
+
+    const pet: Pet = {
+      name: petValues.name,
+      species: petValues.species,
+      lore: petValues.lore,
+      displayImageUrl: petValues.displayImageUrl || undefined
+    };
+
+    const request = this.createUpdateRequest(pet);
+
+    this.isSavingPet.set(true);
+    this.updateError.set(null);
+
+    this.charactersService.updateCharacter(this.characterId, request)
+      .subscribe({
+        next: () => {
+          this.isSavingPet.set(false);
+          this.isEditingPet.set(false);
+          this.loadCharacter(this.characterId!);
+        },
+        error: () => {
+          this.updateError.set('Failed to update pet.');
+          this.isSavingPet.set(false);
+        }
+      });
+  }
 }

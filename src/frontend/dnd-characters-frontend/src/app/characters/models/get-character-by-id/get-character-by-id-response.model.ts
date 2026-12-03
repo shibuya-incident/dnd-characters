@@ -10,7 +10,7 @@ export interface GetCharacterByIdResponse {
   age: number;
   birthday: Date;
   lore: string;
-  displayImageUrl: string;
+  displayImageUrl?: string;
   race: CharacterRace;
   class: CharacterClass;
   pet: Pet;
@@ -20,5 +20,5 @@ export interface Pet {
     name: string;
     species: string;
     lore: string;
-    displayImageUrl: string;
+    displayImageUrl?: string;
 }

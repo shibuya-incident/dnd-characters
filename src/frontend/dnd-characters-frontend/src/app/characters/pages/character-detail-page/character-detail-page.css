@@ -6,6 +6,8 @@
     flex-direction: row;
     margin-left: 20px;
     margin-top: -20px;
+    position: absolute;
+    z-index: 2;
 }
 
 .pet-name{
@@ -14,9 +16,10 @@
     font-size: 35px;
     display: flex;
     flex-direction: row;
-    margin-left: 910px;
-    margin-top: -110px;
+    margin-left: 915px;
+    margin-top: -45px;
     position: absolute;
+    z-index: 2;
 }
 
 .character-name{
@@ -60,7 +63,7 @@
     width: 60%;
     padding-bottom: 17px;
     margin-left: 20px;
-    margin-top: -15px;
+    margin-top: 0;
     filter: drop-shadow(5px 5px rgb(190, 129, 15));
 }
 
@@ -71,14 +74,16 @@
     padding-bottom: 17px;
     margin-left: 20px;
     padding-right: 20px;
-    margin-top: -15px;
+    margin-top: 0;
     filter: drop-shadow(5px 5px rgb(190, 129, 15));
 }
 
 .cards{
     display: flex;
     flex-direction: row;
-    margin-top: -15px;
+    padding-top: 35px;
+    position: relative;
+    z-index: 1;
 }
 
 .character-image{
@@ -275,22 +280,166 @@
     opacity: 70%;
 }
 
-.save{
-    background-color: var(--secondary-color);
-    border-radius: 8px;
-    margin-left: 1220px;
-    margin-top: -25px;
-    font-family: var(--font-secondary);
-    color: var(--secondary-text-color);
-    font-weight: bold;
-    padding: 7px;
-    width: 100px;
-    text-align: center;
-    position: absolute;
-    filter: drop-shadow(5px 5px rgb(214, 203, 183));
-}
-
 button{
     background: none;
     border: none;
+}
+
+.name input.character-name,
+.pet-name input {
+    font-family: var(--font-secondary);
+    font-weight: bold;
+    font-size: 35px;
+    line-height: normal;
+    color: inherit;
+
+    background: transparent;
+    border: none;
+    outline: none;
+
+    padding: 0;
+    width: auto;
+    box-sizing: content-box;
+}
+
+.name input.character-name {
+    margin-top: 10px;
+    display: block;
+    height: 45px;
+    line-height: 40px;
+    margin-top: 10px;
+}
+
+.pet-name input {
+    margin: 1em 0;
+}
+
+.attributes input.property-value,
+.attributes select.property-value {
+    display: block;
+    flex: 0 0 150px;
+
+    width: 150px;
+    min-width: 150px;
+    max-width: 150px;
+
+    height: 30px;
+    min-height: 30px;
+    max-height: 30px;
+    box-sizing: border-box;
+
+    font-family: var(--font-secondary);
+    font-size: inherit;
+    font-weight: bold;
+    line-height: normal;
+    color: inherit;
+
+    background-color: var(--background-color-secondary);
+    border: none;
+    border-radius: 2px;
+
+    padding: 5px 10px;
+    margin: 2px 0 1em;
+
+    filter: drop-shadow(5px 5px rgb(190, 129, 15));
+}
+
+.attributes textarea.description-value {
+    display: block;
+    flex: 0 0 600px;
+
+    width: 600px;
+    min-width: 600px;
+    max-width: 600px;
+
+    height: 90px;
+    min-height: 90px;
+    max-height: 90px;
+    box-sizing: border-box;
+
+    font-family: var(--font-secondary);
+    font-size: inherit;
+    font-weight: bold;
+    line-height: normal;
+    color: inherit;
+
+    background-color: var(--background-color-secondary);
+    border: none;
+    border-radius: 2px;
+
+    padding: 5px 10px;
+    margin: 2px 0 1em;
+
+    resize: none;
+    filter: drop-shadow(5px 5px rgb(190, 129, 15));
+}
+
+.attributes textarea.pet-description-value {
+    display: block;
+    flex: 0 0 150px;
+
+    width: 150px;
+    min-width: 150px;
+    max-width: 150px;
+
+    height: 138px;
+    min-height: 138px;
+    max-height: 138px;
+    box-sizing: border-box;
+
+    font-family: var(--font-secondary);
+    font-size: inherit;
+    font-weight: bold;
+    line-height: normal;
+    color: inherit;
+
+    background-color: var(--background-color-secondary);
+    border: none;
+    border-radius: 2px;
+
+    padding: 5px 10px;
+    margin: 2px 0 1em;
+
+    resize: none;
+    filter: drop-shadow(5px 5px rgb(190, 129, 15));
+}
+
+.page-actions {
+    position: absolute;
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+
+    margin-left: 1110px;
+    margin-top: -25px;
+
+    z-index: 3;
+}
+
+.page-actions .save,
+.page-actions .cancel {
+    background-color: var(--secondary-color);
+    border: none;
+    border-radius: 8px;
+
+    font-family: var(--font-secondary);
+    color: var(--secondary-text-color);
+    font-weight: bold;
+
+    padding: 7px;
+    width: 100px;
+    text-align: center;
+
+    cursor: pointer;
+    filter: drop-shadow(5px 5px rgb(214, 203, 183));
+}
+
+.page-actions .cancel {
+    background-color: var(--background-color-secondary);
+    color: var(--primary-color);
+}
+
+.page-actions button:disabled {
+    opacity: 60%;
+    cursor: not-allowed;
 }
