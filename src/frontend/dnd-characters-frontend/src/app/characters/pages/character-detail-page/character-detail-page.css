@@ -55,6 +55,7 @@
     border-radius: 8px;
     width: auto;
     height: 67.5%;
+    margin-top: -20px;
 }
 
 .character-card{
@@ -442,4 +443,35 @@ button{
 .page-actions button:disabled {
     opacity: 60%;
     cursor: not-allowed;
+}
+
+.remove-pet{
+    background-color: var(--secondary-color);
+    border-radius: 8px;
+    margin-left: 10px;
+    font-family: var(--font-secondary);
+    color: var(--secondary-text-color);
+    font-weight: bold;
+    font-size: 16px;
+    padding: 7px;
+    filter: drop-shadow(3px 3px rgb(190, 129, 15));
+}
+
+.pet-actions{
+    display: flex;
+    flex-direction: row;
+    margin-bottom: -10px;
+    margin-top: -5px;
+}
+
+.add-pet{
+    background-color: var(--secondary-color);
+    border-radius: 8px;
+    margin-left: 10px;
+    font-family: var(--font-secondary);
+    color: var(--secondary-text-color);
+    font-weight: bold;
+    font-size: 16px;
+    padding: 7px;
+    filter: drop-shadow(3px 3px rgb(190, 129, 15));
 }

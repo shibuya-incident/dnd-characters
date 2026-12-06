@@ -94,7 +94,7 @@
                         <p class="class-value">{{ character.class }}</p>
                         <p class="updated-at-value">{{ character.updatedAt | date:'shortDate'}}</p>
                         <div class="action-icons">
-                            <a routerLink="/characters/put">
+                            <a routerLink='/characters/{{ character.id }}'>
                                 <img class="edit-icon" src="logos/edit_icon.svg" alt="Edit Icon">
                             </a>
                             <button (click)="confirmDelete(character.id); $event.stopPropagation(); $event.preventDefault();">

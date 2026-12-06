@@ -16,7 +16,7 @@
             <div class="pet-name">
                 @if (isEditingPet()) {
                     <input class="pet-name-input" type="text" [formControl]="petForm.controls['name']" placeholder="Pet Name" />
-                } @else {
+                } @else if (character()?.pet) {
                     <p>{{ character()?.pet?.name }}</p>
                     <img class="edit-pet-icon" src="/logos/edit_detail_icon.svg" alt="Edit Pet Icon" (click)="enablePetEdit()">
                 }
@@ -131,39 +131,69 @@
                     }
                 </div>
 
-                <div class="pet-card">
-                    <div class="pet-info">
-                        <img class="pet-image" src="/logos/placeholder_image.png" alt="Pet Image">
-                    
-                        <div class="attributes">
-                            <div class="section">
-                                <p class="property">Species</p>
-                                @if (isEditingPet()) {
-                                    <input class="property-value" type="text" [formControl]="petForm.controls['species']">
-                                } @else {
-                                    <p class="property-value">{{ character()?.pet?.species }}</p>
-                                }
-                            </div>
+                @if (character()?.pet || isEditingPet()) {
+                    <div class="pet-card">
+                        <div class="pet-info">
+                            <img class="pet-image" src="/logos/placeholder_image.png" alt="Pet Image">
                         
-                            <div class="section">
-                                <p class="property">Lore</p>
-                                @if (isEditingPet()) {
-                                    <textarea class="pet-description-value" [formControl]="petForm.controls['lore']"></textarea>
-                                } @else {
-                                    <p class="pet-description-value">{{ character()?.pet?.lore }}</p>
-                                }
+                            <div class="attributes">
+                                <div class="section">
+                                    <p class="property">Species</p>
+                                    @if (isEditingPet()) {
+                                        <input class="property-value" type="text" [formControl]="petForm.controls['species']">
+                                    } @else {
+                                        <p class="property-value">{{ character()?.pet?.species }}</p>
+                                    }
+                                </div>
+                            
+                                <div class="section">
+                                    <p class="property">Lore</p>
+                                    @if (isEditingPet()) {
+                                        <textarea class="pet-description-value" [formControl]="petForm.controls['lore']"></textarea>
+                                    } @else {
+                                        <p class="pet-description-value">{{ character()?.pet?.lore }}</p>
+                                    }
+                                </div>
                             </div>
                         </div>
-                    </div>
-                
-                    <span class="upload-image">Upload image</span>
-                
-                    @if (isEditingPet()) {
-                        @if (updateError()) {
-                            <p class="error" role="alert">{{ updateError() }}</p>
+                    
+                        <div class="pet-actions">
+
+                            <span class="upload-image">Upload image</span>
+
+                            @if (isEditingPet()) {
+                                <button class="remove-pet"
+                                        type="button"
+                                        (click)="removePet()">
+                                    Remove pet
+                                </button>
+                            }
+                        </div>
+                    
+                        @if (isEditingPet()) {
+                            @if (updateError()) {
+                                <p class="error" role="alert">{{ updateError() }}</p>
+                            }
                         }
-                    }
-                </div>
+                    </div>
+                } @else {
+                    <div class="add-pet-card">
+                        <button class="add-pet" type="button" (click)="enablePetEdit()">
+                            Add a pet
+                        </button>
+                    </div>
+                }
+
+                @if (showRemovePetConfirmation()) {
+                    <app-confirm-modal
+                        title="Remove pet?"
+                        message="Are you sure you want to remove this pet from this character? This action cannot be undone."
+                        confirmText="Delete"
+                        cancelText="Cancel"
+                        (confirmed)="executeRemovePet()"
+                        (cancelled)="cancelRemovePet()"
+                    />
+                }
 
             </div>
             <div class="weapons-section">

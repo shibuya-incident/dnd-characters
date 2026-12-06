@@ -36,6 +36,8 @@ export class CharacterDetailPage {
 
   readonly isDeletingWeapon = signal<boolean>(false);
 
+  showRemovePetConfirmation = signal<boolean>(false);
+
   readonly error = signal<string | null>(null);
 
   readonly character = signal<GetCharacterByIdResponse | null>(null);
@@ -84,8 +86,8 @@ export class CharacterDetailPage {
     name: ['', Validators.required],
     surname: [''],
     gender: ['', Validators.required],
-    height: [0, [Validators.required, Validators.min(0)]],
-    age: [0, [Validators.required, Validators.min(0)]],
+    height: [0, [Validators.required, Validators.min(0.01)]],
+    age: [0, [Validators.required, Validators.min(1)]],
     birthday: ['', Validators.required],
     lore: ['', Validators.required],
     displayImageUrl: [''],
@@ -385,4 +387,51 @@ export class CharacterDetailPage {
         }
       });
   }
+
+  removePet(): void {
+    this.showRemovePetConfirmation.set(true);
+  }
+
+  cancelRemovePet(): void {
+    this.showRemovePetConfirmation.set(false);
+  }
+
+  executeRemovePet(): void {
+
+    if (this.characterId === null || this.characterForm.invalid) {
+        this.characterForm.markAllAsTouched();
+        return;
+    } 
+
+    if (this.isSavingPet()) return;
+
+    this.showRemovePetConfirmation.set(false);
+    this.isSavingPet.set(true);
+    this.updateError.set(null);
+
+    this.petForm.reset();
+    this.isEditingPet.set(false);
+
+    const formValue = this.characterForm.getRawValue();
+
+    const [year, month, day] = formValue.birthday.split('-').map(Number);
+    const birthday = new Date(year, month - 1, day);
+
+    const request: UpdateCharacterRequest = {
+      ...formValue,
+      birthday,
+      pet: null
+    };
+
+    this.charactersService.updateCharacter(this.characterId!, request)
+      .subscribe({
+        next: () => {
+          this.loadCharacter(this.characterId!);
+        },
+        error: () => {
+          this.updateError.set('Failed to remove pet.');
+        }
+      });
+  }
+
 }

@@ -8,6 +8,7 @@ import { ShopsListPage } from './shops/pages/shops-list-page/shops-list-page';
 import { CharacterDetailPage } from './characters/pages/character-detail-page/character-detail-page';
 import { ItemsListPage } from './items/pages/items-list-page/items-list-page';
 import { ItemDetailPage } from './items/pages/item-detail-page/item-detail-page';
+import { CharacterFormPage } from './characters/pages/character-form-page/character-form-page';
 
 export const routes: Routes = [
   {
@@ -19,6 +20,11 @@ export const routes: Routes = [
     path: 'characters',
     pathMatch: 'full',
     component: CharactersListPage
+  },
+  {
+    path: 'characters/create',
+    pathMatch: 'full',
+    component: CharacterFormPage
   },
   {
     path: 'characters/:id',
